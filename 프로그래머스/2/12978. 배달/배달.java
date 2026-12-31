@@ -1,62 +1,47 @@
 import java.util.*;
-// N 50 이하
-// road 2,000 이하
-// 500,000
+
 class Solution {
     public int solution(int N, int[][] road, int K) {
         int answer = 0;
-        final int INF = 500_001;
-        int[] time = new int[N+1];
-        PriorityQueue<Town> pq = new PriorityQueue<>();
-        List<Town>[] list = new List[N+1];
-        
+        int[] dist = new int[N+1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a,b) -> a[1] - b[1]);
+        List<int[]>[] list = new ArrayList[N+1];
         for(int i=1; i<=N; i++) {
-            list[i] = new ArrayList<>();
+            list[i] = new ArrayList<int[]>();
         }
         for(int[] r : road) {
-            list[r[0]].add(new Town(r[1], r[2]));
-            list[r[1]].add(new Town(r[0], r[2]));
+            int a = r[0];
+            int b = r[1];
+            int c = r[2];   //시간
+            list[a].add(new int[]{b, c});
+            list[b].add(new int[]{a, c});
         }
-        pq.offer(new Town(1, 0));
-        Arrays.fill(time, INF);
-        time[1] = 0;
+        pq.offer(new int[]{1, 0});
+        dist[1] = 0;
         
         while(!pq.isEmpty()) {
-            Town now = pq.poll();
+            int[] now = pq.poll();
+            int town = now[0];  // 지금 방문한 노드
+            int time = now[1];  // 여기까지 거쳐온 시간
             
-            if(time[now.town] < now.time) {
+            if(dist[town] < time) {
                 continue;
             }
             
-            for(Town next : list[now.town]) {
-                if(time[next.town] > time[now.town] + next.time) {
-                    time[next.town] = time[now.town] + next.time;
-                    pq.offer(new Town(next.town, time[next.town]));
+            for(int[] next : list[town]) {
+                if(dist[next[0]] > dist[town] + next[1]) {
+                    dist[next[0]] = dist[town] + next[1];
+                    pq.offer(new int[] {next[0], dist[next[0]]});
                 }
             }
+            
         }
-        
         for(int i=1; i<=N; i++) {
-            if(time[i] <= K) {
+            if(dist[i] <= K) {
                 answer++;
             }
         }
-        
-
         return answer;
-    }
-    static class Town implements Comparable<Town> {
-        int town;
-        int time;
-        
-        public Town(int town, int time) {
-            this.town=town;
-            this.time=time;
-        }
-        
-        @Override
-        public int compareTo(Town t) {
-            return this.time - t.time;
-        }
     }
 }
