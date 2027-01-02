@@ -30,7 +30,7 @@ class Solution {
             return 0;
         }
         int cnt = 0;
-        while(cnt < (q1Size + q2Size)*2) {
+        while(cnt < (q1Size + q2Size) * 2) {
             if(q1Sum > q2Sum) {
                 // q1에서 빼서 q2 주기
                 int num = q1.poll();
